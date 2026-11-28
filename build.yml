@@ -1,0 +1,35 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble project
+        run: |
+          unzip -o fintrack-phone.zip
+          mkdir -p app/src/main/assets app/src/main/java/com/fintrack/app app/src/main/res/values app/src/main/res/mipmap-anydpi-v26 app/src/main/res/drawable
+          mv app-build.gradle.kts app/build.gradle.kts
+          mv fintrack.jks app/
+          mv AndroidManifest.xml app/src/main/
+          mv index.html app/src/main/assets/
+          mv MainActivity.kt app/src/main/java/com/fintrack/app/
+          mv styles.xml colors.xml app/src/main/res/values/
+          mv ic_launcher.xml app/src/main/res/mipmap-anydpi-v26/
+          mv ic_foreground.xml app/src/main/res/drawable/
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - name: Build release APK
+        run: gradle assembleRelease --no-daemon
+      - run: cp app/build/outputs/apk/release/app-release.apk FinTrack.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FinTrack-apk
+          path: FinTrack.apk
